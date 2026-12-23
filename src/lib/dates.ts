@@ -1,17 +1,20 @@
 /** A calendar date written as YYYY-MM-DD. */
 export type IsoDate = string;
 
-export type Period = { start: IsoDate; end: IsoDate; label: string };
+export type DateRange = { start: IsoDate; end: IsoDate };
+
+export type Period = DateRange & { label: string };
 
 /** The latest order date in data/store_order_history.csv. */
 export const TODAY: IsoDate = "2025-10-27";
 
 function toUtcDate(date: IsoDate): Date {
-  const parsed = new Date(`${date}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime()) || toIsoDate(parsed) !== date) {
-    throw new RangeError(`Expected a YYYY-MM-DD date, got "${date}"`);
-  }
-  return parsed;
+  return new Date(`${date}T00:00:00Z`);
+}
+
+function isIsoDate(value: string): boolean {
+  const parsed = toUtcDate(value);
+  return !Number.isNaN(parsed.getTime()) && toIsoDate(parsed) === value;
 }
 
 function toIsoDate(date: Date): IsoDate {
@@ -24,13 +27,20 @@ function addDays(date: IsoDate, days: number): IsoDate {
   return toIsoDate(shifted);
 }
 
+/** True when both are real YYYY-MM-DD dates and start is not after end. */
+export function isDateRange(start: string, end: string): boolean {
+  return isIsoDate(start) && isIsoDate(end) && start <= end;
+}
+
 /** Builds a check for dates from start to end, both days included. */
 export function within(
   start: IsoDate,
   end: IsoDate,
 ): (date: IsoDate) => boolean {
-  if (toUtcDate(start) > toUtcDate(end)) {
-    throw new RangeError(`Start date ${start} is after end date ${end}`);
+  if (!isDateRange(start, end)) {
+    throw new RangeError(
+      `Expected YYYY-MM-DD dates with start not after end, got "${start}" and "${end}"`,
+    );
   }
   return (date) => date >= start && date <= end;
 }

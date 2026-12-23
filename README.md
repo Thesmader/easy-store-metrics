@@ -2,7 +2,7 @@
 
 The goal: merchants ask questions about their store in plain English and get the metrics back as visuals.
 
-So far the repo has the metric functions and a sample order history. The dashboard and the plain-English questions are not built yet.
+So far the repo has the metric functions and a dashboard over a sample order history. The plain-English questions are not built yet.
 
 ## Run it
 
@@ -13,6 +13,12 @@ npm install
 npm test
 npm run dev
 ```
+
+Then open http://localhost:3000.
+
+## Dashboard
+
+The dashboard opens on this month. Pick last week, this month or your own dates, and every number on the page follows. The dates are in the URL (`/?start=2025-10-20&end=2025-10-26`), so a view can be shared as a link.
 
 ## Metrics
 
